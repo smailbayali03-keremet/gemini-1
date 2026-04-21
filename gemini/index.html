@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Apple Style Web</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #000000;
+            --text: #ffffff;
+            --accent: #0071e3;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Тегіс скролл үшін қажет */
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto; }
+
+        section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .hero-text {
+            font-size: 8vw;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            opacity: 0;
+            transform: translateY(100px);
+        }
+
+        /* Apple стиліндегі магниттік кнопка */
+        .btn-container {
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        .magnetic-btn {
+            padding: 20px 50px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            background: rgba(255,255,255,0.05);
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+            backdrop-filter: blur(10px);
+            display: inline-block;
+            transition: border 0.3s;
+            position: relative;
+        }
+
+        .magnetic-btn:hover {
+            border-color: var(--accent);
+        }
+
+        /* 3D Card эффектісі */
+        .card {
+            width: 300px;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transform: scale(0.8) rotateX(20deg);
+            opacity: 0;
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            bottom: 30px;
+            font-size: 0.8rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <h1 class="hero-text">EXPERIENCE</h1>
+        <div class="btn-container">
+            <a href="#" class="magnetic-btn">Бастау / Start</a>
+        </div>
+        <div class="scroll-indicator">Төмен түс / Scroll Down</div>
+    </section>
+
+    <section class="content">
+        <div class="card">ADVANCED UI</div>
+    </section>
+
+    <section class="hero">
+        <h1 class="hero-text" style="color: var(--accent);">VERTEX STYLE</h1>
+    </section>
+
+    <script>
+        // 1. Lenis Smooth Scroll қосу
+        const lenis = new Lenis();
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // 2. Hero анимациясы (GSAP)
+        gsap.to(".hero-text", {
+            opacity: 1,
+            y: 0,
+            duration: 1.5,
+            ease: "power4.out",
+            stagger: 0.3
+        });
+
+        // 3. Магниттік кнопка логикасы
+        const mBtn = document.querySelector('.magnetic-btn');
+        const mCont = document.querySelector('.btn-container');
+
+        mCont.addEventListener('mousemove', (e) => {
+            const rect = mCont.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+
+            gsap.to(mBtn, {
+                x: x * 0.5,
+                y: y * 0.5,
+                duration: 0.4,
+                ease: "power2.out"
+            });
+        });
+
+        mCont.addEventListener('mouseleave', () => {
+            gsap.to(mBtn, { x: 0, y: 0, duration: 1, ease: "elastic.out(1, 0.3)" });
+        });
+
+        // 4. Скролл кезіндегі эффектілер (ScrollTrigger)
+        gsap.to(".card", {
+            scrollTrigger: {
+                trigger: ".card",
+                start: "top bottom",
+                end: "top center",
+                scrub: 1
+            },
+            opacity: 1,
+            scale: 1,
+            rotateX: 0,
+            duration: 1
+        });
+
+        // Мәтін түстерінің ауысуы
+        gsap.utils.toArray(".hero-text").forEach(text => {
+            gsap.to(text, {
+                scrollTrigger: {
+                    trigger: text,
+                    start: "top center",
+                    scrub: true
+                },
+                filter: "blur(20px)",
+                opacity: 0
+            });
+        });
+    </script>
+</body>
+</html>
